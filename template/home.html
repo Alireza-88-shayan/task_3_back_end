@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ShopHub - Home</title>
+    <style>
+        *{
+            text-decoration: none;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f9fa;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px 40px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.3s;
+        }
+        .nav-links a:hover {
+            opacity: 0.8;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background-color: white;
+            color: #667eea;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .search-bar {
+            margin: 30px 0;
+            display: flex;
+            gap: 10px;
+        }
+        .search-bar input {
+            flex: 1;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .search-bar button {
+            padding: 15px 30px;
+            background-color: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .search-bar button:hover {
+            background-color: #5a67d8;
+        }
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .filter-btn {
+            padding: 10px 20px;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .filter-btn:hover {
+            background-color: #f5f5f5;
+        }
+        .filter-btn.active {
+            background-color: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+        .product-card {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+        .product-image {
+            height: 200px;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 14px;
+        }
+        .product-info {
+            padding: 20px;
+        }
+        .product-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .product-price {
+            font-size: 20px;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .product-category {
+            font-size: 14px;
+            color: #666;
+            background-color: #f0f0f0;
+            padding: 3px 10px;
+            border-radius: 12px;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+        .product-description {
+            font-size: 14px;
+            color: #777;
+            line-height: 1.4;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            grid-column: 1 / -1;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">ShopHub</div>
+        <div class="nav-links">
+            <a href="{% url 'home_url' %}">Home</a>
+            {% if request.user.is_authenticated %}
+            <a href="{% url "cart_url" %}">Cart ({{request.user.carts.count}})</a>
+            <div class="user-info">
+                
+                <div class="user-avatar">{% if request.user.profile_picture %}<img src="{{request.user.profile_picture.url}}">{% else %}{{ request.user.username|slice:":2"|upper }}{% endif %}</div>
+                <a href="{% url "profile_url" %}">
+                    <span>{{ request.user.username }}</span>
+                </a>
+            </div>
+            {% else %}
+            <a href="{% url "login_url" %}">login</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="search-bar">
+            <form action="" method="get">
+                <input name="q" type="text" placeholder="Search for products, brands, or categories...">
+                <div class="filters">
+                    <label>
+                        <input type="radio" name="category" checked value="all">
+                        All Products
+                    </label>
+                    {% for category in categories %}
+                        <label>
+                            <input type="radio" name="category" value="{{ category.id }}">
+                            {{ category.title }}
+                        </label>
+                    {% endfor %}
+                </div>
+                <button type="submit">Search</button>
+            </form>
+        </div>
+
+        <div class="products-grid" id="productsGrid">
+            {% for product in products %}
+            <a href="{% url "detail_url" product.id %}">
+                <div class="product-card">
+                    <div class="product-image" style="background-color: #e3f2fd">
+                        {% if product.image %}
+                            <img style="width: 200px;" src="{{ product.image.url }}" alt="">
+                        {% else %}
+                            {{ product.title }}
+                        {% endif %}
+                    </div>
+                    <div class="product-info">
+                        <div class="product-category">{{ product.category.title }}</div>
+                        <div class="product-title">{{ product.title }}</div>
+                        <div class="product-price">{{ product.price }}$</div>
+                        <div class="product-description">{{ product.describtion }}</div>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+</body>
+</html>
